@@ -1,12 +1,11 @@
 Name:           pf-bb-config
-Version:        22.11
-Release:        4%{?dist}
+Version:        25.11
+Release:        1%{?dist}
 Summary:        PF BBDEV (baseband device) Configuration Application
 
 License:        Apache-2.0
 URL:            https://github.com/intel/pf-bb-config
 Source0:        %{url}/archive/v%{version}/pf-bb-config-%{version}.tar.gz
-Patch0:         %{url}/commit/2b02af16cdd0b704d49fe0cc621a3b5845c2ee2a.patch
 
 # Currently big endian is not supported due to a bug
 ExcludeArch:    s390x
@@ -32,12 +31,12 @@ sed -i "s/#VERSION_STRING#/%{version}/g" config_app.c
 
 
 %install
+for dir in acc100 agx100 fpga_5gnr fpga_lte vrb1 vrb2; do
+	install -d -m 755 %{buildroot}%{_datadir}/pf-bb-config/$dir/
+	cp -a $dir/*.cfg %{buildroot}%{_datadir}/pf-bb-config/$dir/
+done
 install -d -m 755 %{buildroot}%{_bindir}
-install -d -m 755 %{buildroot}%{_datadir}/pf-bb-config/acc100/
-install -d -m 755 %{buildroot}%{_datadir}/pf-bb-config/acc200/
 install -p -D -m 755 pf_bb_config %{buildroot}%{_bindir}/pf_bb_config
-cp -a acc100/*.cfg %{buildroot}%{_datadir}/pf-bb-config/acc100/
-cp -a acc200/*.cfg %{buildroot}%{_datadir}/pf-bb-config/acc200/
 
 
 %files
@@ -48,6 +47,9 @@ cp -a acc200/*.cfg %{buildroot}%{_datadir}/pf-bb-config/acc200/
 
 
 %changelog
+* Wed Jul 15 2026 Timothy Redaelli <tredaelli@redhat.com> - 25.11-1
+- Updated to 25.11 in order to support VRB2 (RHEL-81946)
+
 * Tue Oct 29 2024 Troy Dawson <tdawson@redhat.com> - 22.11-4
 - Bump release for October 2024 mass rebuild:
   Resolves: RHEL-64018
